@@ -20,6 +20,7 @@
       --hour-border: #fdba74;
 
       --min-color: #0284c7;
+      --min-dark: #0369a1;
       --min-soft: #f0f9ff;
       --min-border: #7dd3fc;
 
@@ -51,9 +52,9 @@
       max-width: 1040px;
       margin: 0 auto;
       padding:
-        max(12px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-top))
         max(14px, env(safe-area-inset-right))
-        max(12px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
       display: grid;
       grid-template-rows: auto 1fr auto;
@@ -61,7 +62,7 @@
         "time"
         "clock"
         "info";
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-items: center;
     }
@@ -79,7 +80,7 @@
       border: 1.5px solid var(--card-border);
       background: var(--card-bg);
       border-radius: 20px;
-      padding: 10px 26px;
+      padding: 9px 26px;
       min-width: min(260px, 82vw);
       box-shadow: var(--shadow-sm);
       display: inline-flex;
@@ -106,7 +107,7 @@
     }
 
     .time-readout {
-      font-size: clamp(1.8rem, 5.8vw, 2.4rem);
+      font-size: clamp(1.75rem, 5.5vw, 2.35rem);
       font-weight: 800;
       letter-spacing: 0.03em;
       font-variant-numeric: tabular-nums;
@@ -163,8 +164,8 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: min(88vw, 52dvh, 480px);
-      height: min(88vw, 52dvh, 480px);
+      width: min(88vw, 48dvh, 480px);
+      height: min(88vw, 48dvh, 480px);
     }
 
     #clock-svg {
@@ -210,32 +211,32 @@
       transition: transform 0.14s ease;
     }
 
-    /* ── Pointer Info Cards ─────────────────────────────────── */
+    /* ── Pointer Info & Formula Cards ───────────────────────── */
     .info-section {
       grid-area: info;
       width: 100%;
       max-width: 560px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .pointer-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .pointer-card {
       background: var(--card-bg);
       border: 1.5px solid var(--card-border);
       border-radius: 16px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
     }
 
@@ -252,7 +253,7 @@
     .pointer-pill {
       display: inline-flex;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       padding: 2px 9px;
       border-radius: 999px;
@@ -270,16 +271,80 @@
     }
 
     .pointer-value {
-      font-size: clamp(0.92rem, 3.2vw, 1.05rem);
+      font-size: clamp(0.9rem, 3.2vw, 1.04rem);
       font-weight: 700;
       color: var(--text-main);
       line-height: 1.3;
       word-break: keep-all;
     }
 
+    .formula-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--min-border);
+      border-radius: 16px;
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .formula-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .formula-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--min-dark);
+      background: var(--min-soft);
+      border: 1px solid var(--min-border);
+      padding: 1px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .formula-rule {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
+    .formula-eq {
+      font-size: clamp(1rem, 3.8vw, 1.22rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .f-step {
+      color: var(--min-color);
+    }
+
+    .f-tick {
+      color: #0ea5e9;
+    }
+
+    .f-res {
+      color: var(--min-dark);
+    }
+
+    .f-res.is-masked {
+      color: #0369a188;
+    }
+
     .usage-hint {
       text-align: center;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       font-weight: 500;
       line-height: 1.25;
@@ -295,7 +360,7 @@
           "clock time"
           "clock info"
           "clock .";
-        gap: 14px 22px;
+        gap: 12px 22px;
       }
 
       .clock-stage {
@@ -309,7 +374,7 @@
       .time-btn {
         width: 100%;
         min-width: 0;
-        padding: 14px 18px;
+        padding: 12px 18px;
       }
 
       .info-section {
@@ -318,19 +383,23 @@
 
       .pointer-grid {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: 8px;
       }
 
       .pointer-card {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 14px;
+        padding: 10px 14px;
         gap: 10px;
       }
 
       .pointer-value {
         text-align: right;
+      }
+
+      .formula-card {
+        padding: 10px 14px;
       }
 
       .usage-hint {
@@ -341,19 +410,28 @@
 
     @media (max-height: 430px) and (orientation: landscape) {
       .app {
-        gap: 8px 16px;
+        gap: 6px 16px;
       }
 
       .time-btn {
-        padding: 9px 14px;
+        padding: 8px 14px;
       }
 
       .time-readout {
-        font-size: 1.65rem;
+        font-size: 1.55rem;
       }
 
-      .pointer-card {
-        padding: 8px 12px;
+      .info-section {
+        gap: 6px;
+      }
+
+      .pointer-card,
+      .formula-card {
+        padding: 7px 12px;
+      }
+
+      .formula-eq {
+        font-size: 1rem;
       }
     }
   </style>
@@ -387,25 +465,24 @@
           <!-- Outer Bezel & Dial -->
           <circle cx="0" cy="0" r="200" fill="url(#bezelGrad)" />
           <circle cx="0" cy="0" r="190" fill="url(#dialGrad)" stroke="#cbd5e1" stroke-width="1.5" />
-          <circle cx="0" cy="0" r="154" fill="none" stroke="#f1f5f9" stroke-width="1" />
+          <circle cx="0" cy="0" r="160" fill="none" stroke="#f1f5f9" stroke-width="1" />
 
-          <!-- Ticks & Outer Minute Numbers (Populated by JS) -->
+          <!-- Ticks (Populated by JS, no outer minute number hints) -->
           <g id="ticks-layer"></g>
-          <g id="minute-labels-layer"></g>
 
           <!-- Sightlines & Target Dots (Behind Hour Numbers) -->
           <g id="hour-guide-group">
-            <line class="hand-halo hour-halo" x1="0" y1="-82" x2="0" y2="-153" stroke="rgba(234, 88, 12, 0.22)" stroke-width="12" stroke-linecap="round" />
-            <line id="hour-sightline" x1="0" y1="-82" x2="0" y2="-153" stroke="#ea580c" stroke-width="2.4" stroke-dasharray="4.5 3.5" stroke-linecap="round" opacity="0.82" />
-            <g transform="translate(0, -153)">
+            <line class="hand-halo hour-halo" x1="0" y1="-84" x2="0" y2="-156" stroke="rgba(234, 88, 12, 0.22)" stroke-width="12" stroke-linecap="round" />
+            <line id="hour-sightline" x1="0" y1="-84" x2="0" y2="-156" stroke="#ea580c" stroke-width="2.4" stroke-dasharray="4.5 3.5" stroke-linecap="round" opacity="0.82" />
+            <g transform="translate(0, -156)">
               <circle class="target-halo hour-target-halo" cx="0" cy="0" r="9.5" fill="rgba(234, 88, 12, 0.2)" />
               <circle cx="0" cy="0" r="4.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.6" />
             </g>
           </g>
 
           <g id="minute-guide-group">
-            <line id="minute-sightline" x1="0" y1="-144" x2="0" y2="-165" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" opacity="0.88" />
-            <g transform="translate(0, -165)">
+            <line id="minute-sightline" x1="0" y1="-148" x2="0" y2="-173" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" opacity="0.88" />
+            <g transform="translate(0, -173)">
               <circle class="target-halo minute-target-halo" cx="0" cy="0" r="10" fill="rgba(2, 132, 199, 0.22)" />
               <circle cx="0" cy="0" r="4.6" fill="#0284c7" stroke="#ffffff" stroke-width="1.6" />
             </g>
@@ -416,16 +493,16 @@
 
           <!-- Hour Hand (時針) -->
           <g id="hour-hand-group">
-            <path class="hand-halo hour-halo" d="M -9 16 L -9 -68 L 0 -88 L 9 -68 L 9 16 Z" fill="rgba(234, 88, 12, 0.22)" />
-            <path d="M -6.5 16 Q -6.5 21 0 21 Q 6.5 21 6.5 16 L 5 -66 L 0 -84 L -5 -66 Z" fill="#ea580c" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
-            <circle cx="0" cy="-68" r="2.2" fill="#fed7aa" />
+            <path class="hand-halo hour-halo" d="M -9 16 L -9 -70 L 0 -90 L 9 -70 L 9 16 Z" fill="rgba(234, 88, 12, 0.22)" />
+            <path d="M -6.5 16 Q -6.5 21 0 21 Q 6.5 21 6.5 16 L 5 -68 L 0 -86 L -5 -68 Z" fill="#ea580c" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="0" cy="-70" r="2.2" fill="#fed7aa" />
           </g>
 
           <!-- Minute Hand (分針) -->
           <g id="minute-hand-group">
-            <path class="hand-halo minute-halo" d="M -7 22 L -7 -124 L 0 -150 L 7 -124 L 7 22 Z" fill="rgba(2, 132, 199, 0.22)" />
-            <path d="M -4.6 22 Q -4.6 26 0 26 Q 4.6 26 4.6 22 L 3.3 -124 L 0 -146 L -3.3 -124 Z" fill="#0284c7" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
-            <circle cx="0" cy="-129" r="1.9" fill="#bae6fd" />
+            <path class="hand-halo minute-halo" d="M -7 24 L -7 -128 L 0 -154 L 7 -128 L 7 24 Z" fill="rgba(2, 132, 199, 0.22)" />
+            <path d="M -4.6 24 Q -4.6 28 0 28 Q 4.6 28 4.6 24 L 3.3 -128 L 0 -150 L -3.3 -128 Z" fill="#0284c7" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="0" cy="-133" r="1.9" fill="#bae6fd" />
           </g>
 
           <!-- Center Pivot -->
@@ -435,7 +512,7 @@
       </div>
     </section>
 
-    <!-- Where Each Hand Points -->
+    <!-- Where Each Hand Points & Minute Formula -->
     <section class="info-section" aria-live="polite">
       <div class="pointer-grid">
         <div class="pointer-card hour-card">
@@ -447,6 +524,15 @@
           <span id="minute-pointer-text" class="pointer-value">指向 12</span>
         </div>
       </div>
+
+      <div class="formula-card">
+        <div class="formula-meta">
+          <span class="formula-badge">分鐘計算</span>
+          <span class="formula-rule">每大格 5 分</span>
+        </div>
+        <div id="minute-formula" class="formula-eq">5 × 0 = 0 分</div>
+      </div>
+
       <div class="usage-hint">拖動「時針」或「分針」改變時間</div>
     </section>
   </main>
@@ -462,7 +548,6 @@
       const clockSvg = document.getElementById("clock-svg");
 
       const ticksLayer = document.getElementById("ticks-layer");
-      const minuteLabelsLayer = document.getElementById("minute-labels-layer");
       const hourNumbersLayer = document.getElementById("hour-numbers-layer");
 
       const hourGuideGroup = document.getElementById("hour-guide-group");
@@ -476,9 +561,9 @@
 
       const hourPointerText = document.getElementById("hour-pointer-text");
       const minutePointerText = document.getElementById("minute-pointer-text");
+      const minuteFormulaEl = document.getElementById("minute-formula");
 
       const tickElements = [];
-      const minuteLabelElements = new Map();
 
       // State: totalMinutes in [0, 719], where 0 = 12時00分
       const now = new Date();
@@ -505,8 +590,8 @@
         for (let i = 0; i < 60; i++) {
           const rad = (i * 6 * Math.PI) / 180;
           const isMajor = i % 5 === 0;
-          const rInner = isMajor ? 152 : 160;
-          const rOuter = 168;
+          const rInner = isMajor ? 161 : 168;
+          const rOuter = 179;
 
           const x1 = rInner * Math.sin(rad);
           const y1 = -rInner * Math.cos(rad);
@@ -519,36 +604,17 @@
             x2: x2.toFixed(2),
             y2: y2.toFixed(2),
             stroke: isMajor ? "#334155" : "#cbd5e1",
-            "stroke-width": isMajor ? "2.6" : "1.5",
+            "stroke-width": isMajor ? "2.7" : "1.6",
             "stroke-linecap": "round",
             "data-major": isMajor ? "1" : "0"
           });
           ticksLayer.appendChild(tick);
           tickElements.push(tick);
-
-          if (isMajor) {
-            const labelR = 179;
-            const lx = labelR * Math.sin(rad);
-            const ly = -labelR * Math.cos(rad) + 3.4;
-            const labelText = String(i).padStart(2, "0");
-
-            const minLabel = createSvgEl("text", {
-              x: lx.toFixed(2),
-              y: ly.toFixed(2),
-              "text-anchor": "middle",
-              "font-size": "9.5",
-              "font-weight": "700",
-              fill: "#94a3b8"
-            });
-            minLabel.textContent = labelText;
-            minuteLabelsLayer.appendChild(minLabel);
-            minuteLabelElements.set(i, minLabel);
-          }
         }
 
         for (let h = 1; h <= 12; h++) {
           const rad = (h * 30 * Math.PI) / 180;
-          const rNum = 132;
+          const rNum = 133;
           const x = rNum * Math.sin(rad);
           const y = -rNum * Math.cos(rad) + 7.8;
 
@@ -556,7 +622,7 @@
             x: x.toFixed(2),
             y: y.toFixed(2),
             "text-anchor": "middle",
-            "font-size": "22.5",
+            "font-size": "23",
             "font-weight": "800",
             fill: "#1e293b",
             stroke: "#ffffff",
@@ -609,16 +675,16 @@
         const hourRad = ((totalMinutes * 0.5) * Math.PI) / 180;
         const minuteRad = (((totalMinutes % 60) * 6) * Math.PI) / 180;
 
-        // Covers #hour-hand-group (-16..84) and entire #hour-guide-group (82..162.5)
+        // Covers #hour-hand-group (-16..86) and entire #hour-guide-group (84..165.5)
         const dHour = distToSegment(
           x, y,
           -16 * Math.sin(hourRad), 16 * Math.cos(hourRad),
-          158 * Math.sin(hourRad), -158 * Math.cos(hourRad)
+          160 * Math.sin(hourRad), -160 * Math.cos(hourRad)
         );
         const dMin = distToSegment(
           x, y,
           -18 * Math.sin(minuteRad), 18 * Math.cos(minuteRad),
-          165 * Math.sin(minuteRad), -165 * Math.cos(minuteRad)
+          173 * Math.sin(minuteRad), -173 * Math.cos(minuteRad)
         );
 
         const hitRadius = 40;
@@ -635,9 +701,9 @@
 
         // Nearly overlapping hands: prioritize visible layer at that radius
         const radialDist = Math.hypot(x, y);
-        if (radialDist <= 86) return "hour";
-        if (radialDist <= 148) return "minute";
-        if (radialDist <= 159) return "hour";
+        if (radialDist <= 88) return "hour";
+        if (radialDist <= 151) return "minute";
+        if (radialDist <= 164) return "hour";
         return "minute";
       }
 
@@ -657,28 +723,18 @@
         hourGuideGroup.setAttribute("transform", `rotate(${hourAngle})`);
         minuteGuideGroup.setAttribute("transform", `rotate(${minuteAngle})`);
 
-        // Highlight active minute tick & 5-minute outer label
+        // Highlight active minute tick
         for (let i = 0; i < 60; i++) {
           const tick = tickElements[i];
           const isMajor = tick.getAttribute("data-major") === "1";
           if (i === minute) {
             tick.setAttribute("stroke", "#0284c7");
-            tick.setAttribute("stroke-width", isMajor ? "3.4" : "2.6");
+            tick.setAttribute("stroke-width", isMajor ? "3.5" : "2.7");
           } else {
             tick.setAttribute("stroke", isMajor ? "#334155" : "#cbd5e1");
-            tick.setAttribute("stroke-width", isMajor ? "2.6" : "1.5");
+            tick.setAttribute("stroke-width", isMajor ? "2.7" : "1.6");
           }
         }
-
-        minuteLabelElements.forEach((el, mVal) => {
-          if (mVal === minute) {
-            el.setAttribute("fill", "#0284c7");
-            el.setAttribute("font-size", "11");
-          } else {
-            el.setAttribute("fill", "#94a3b8");
-            el.setAttribute("font-size", "9.5");
-          }
-        });
 
         // Update digital time display
         if (isTimeHidden) {
@@ -696,14 +752,26 @@
           hourPointerText.textContent = `指向 ${displayHour} 與 ${nextHour} 之間`;
         }
 
-        if (minute % 5 === 0) {
-          const minMark = minute === 0 ? 12 : minute / 5;
+        const bigSteps = Math.floor(minute / 5);
+        const ticksPast = minute % 5;
+
+        if (ticksPast === 0) {
+          const minMark = minute === 0 ? 12 : bigSteps;
           minutePointerText.textContent = `指向 ${minMark}`;
         } else {
-          const prevMark = Math.floor(minute / 5) === 0 ? 12 : Math.floor(minute / 5);
-          const ticksPast = minute % 5;
+          const prevMark = bigSteps === 0 ? 12 : bigSteps;
           minutePointerText.textContent = `指向 ${prevMark} 後第 ${ticksPast} 格`;
         }
+
+        // Update minute calculation formula
+        const resultText = isTimeHidden ? "??" : String(minute);
+        const maskedClass = isTimeHidden ? " is-masked" : "";
+        const extraPart = ticksPast > 0
+          ? ` + <span class="f-tick">${ticksPast}</span>`
+          : "";
+
+        minuteFormulaEl.innerHTML =
+          `5 × <span class="f-step">${bigSteps}</span>${extraPart} = <span class="f-res${maskedClass}">${resultText}</span> 分`;
       }
 
       // ── Time Hide / Reveal Toggle ─────────────────────────────
