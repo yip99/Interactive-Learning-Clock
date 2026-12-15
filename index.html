@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>互動學習時鐘</title>
+  <style>
+    :root {
+      --bg-top: #f8fafc;
+      --bg-bottom: #e9eff7;
+      --card-bg: #ffffff;
+      --card-border: #dce4f0;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+
+      --hour-color: #ea580c;
+      --hour-soft: #fff7ed;
+      --hour-border: #fdba74;
+
+      --min-color: #0284c7;
+      --min-soft: #f0f9ff;
+      --min-border: #7dd3fc;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "time"
+        "clock"
+        "info";
+      gap: 10px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    /* ── Digital Time Toggle Button ─────────────────────────── */
+    .time-section {
+      grid-area: time;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .time-btn {
+      appearance: none;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 10px 26px;
+      min-width: min(260px, 82vw);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .time-btn:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    .time-btn:active {
+      transform: scale(0.975);
+    }
+
+    .time-btn.is-hidden {
+      background: #f1f5f9;
+      border-style: dashed;
+      border-color: #94a3b8;
+    }
+
+    .time-readout {
+      font-size: clamp(1.8rem, 5.8vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .time-hh {
+      color: var(--hour-color);
+      display: inline-block;
+      min-width: 2.1ch;
+      text-align: center;
+    }
+
+    .time-mm {
+      color: var(--min-color);
+      display: inline-block;
+      min-width: 2.1ch;
+      text-align: center;
+    }
+
+    .time-unit {
+      color: var(--text-main);
+      font-size: 0.72em;
+      font-weight: 700;
+      margin: 0 2px;
+    }
+
+    .time-btn.is-hidden .time-hh {
+      color: #c2410c88;
+    }
+
+    .time-btn.is-hidden .time-mm {
+      color: #0369a188;
+    }
+
+    .time-btn.is-hidden .time-unit {
+      color: var(--text-muted);
+    }
+
+    /* ── Clock Stage ────────────────────────────────────────── */
+    .clock-stage {
+      grid-area: clock;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .clock-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(88vw, 52dvh, 480px);
+      height: min(88vw, 52dvh, 480px);
+    }
+
+    #clock-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      filter: drop-shadow(0 12px 26px rgba(15, 23, 42, 0.12));
+      outline: none;
+    }
+
+    .hand-halo {
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    #hour-sightline,
+    #minute-sightline {
+      transition: stroke-width 0.12s ease, opacity 0.12s ease;
+    }
+
+    #clock-svg.dragging-hour .hour-halo,
+    #clock-svg.dragging-minute .minute-halo {
+      opacity: 1;
+    }
+
+    #clock-svg.dragging-hour #hour-sightline {
+      stroke-width: 3.4;
+      opacity: 1;
+    }
+
+    #clock-svg.dragging-minute #minute-sightline {
+      stroke-width: 3.4;
+      opacity: 1;
+    }
+
+    #clock-svg.dragging-hour .hour-target-halo,
+    #clock-svg.dragging-minute .minute-target-halo {
+      transform: scale(1.25);
+    }
+
+    .target-halo {
+      transition: transform 0.14s ease;
+    }
+
+    /* ── Pointer Info Cards ─────────────────────────────────── */
+    .info-section {
+      grid-area: info;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pointer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pointer-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .pointer-card.hour-card {
+      border-color: var(--hour-border);
+      background: linear-gradient(180deg, #ffffff 0%, var(--hour-soft) 100%);
+    }
+
+    .pointer-card.minute-card {
+      border-color: var(--min-border);
+      background: linear-gradient(180deg, #ffffff 0%, var(--min-soft) 100%);
+    }
+
+    .pointer-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .hour-card .pointer-pill {
+      background: var(--hour-color);
+      color: #ffffff;
+    }
+
+    .minute-card .pointer-pill {
+      background: var(--min-color);
+      color: #ffffff;
+    }
+
+    .pointer-value {
+      font-size: clamp(0.92rem, 3.2vw, 1.05rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .usage-hint {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    /* ── Landscape Layout (Phone / Tablet) ──────────────────── */
+    @media (min-aspect-ratio: 11/10) and (min-width: 560px) {
+      .app {
+        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-rows: 1fr auto auto 1fr;
+        grid-template-areas:
+          "clock ."
+          "clock time"
+          "clock info"
+          "clock .";
+        gap: 14px 22px;
+      }
+
+      .clock-stage {
+        grid-row: 1 / -1;
+      }
+
+      .time-section {
+        justify-content: stretch;
+      }
+
+      .time-btn {
+        width: 100%;
+        min-width: 0;
+        padding: 14px 18px;
+      }
+
+      .info-section {
+        max-width: none;
+      }
+
+      .pointer-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .pointer-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .pointer-value {
+        text-align: right;
+      }
+
+      .usage-hint {
+        text-align: left;
+        padding-left: 2px;
+      }
+    }
+
+    @media (max-height: 430px) and (orientation: landscape) {
+      .app {
+        gap: 8px 16px;
+      }
+
+      .time-btn {
+        padding: 9px 14px;
+      }
+
+      .time-readout {
+        font-size: 1.65rem;
+      }
+
+      .pointer-card {
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Digital Time Display (Click to hide/reveal) -->
+    <section class="time-section">
+      <button id="time-toggle-btn" class="time-btn" type="button" aria-pressed="false" aria-label="時間顯示">
+        <span id="time-readout" class="time-readout">
+          <span id="hh-val" class="time-hh">12</span><span class="time-unit">時</span><span id="mm-val" class="time-mm">00</span><span class="time-unit">分</span>
+        </span>
+      </button>
+    </section>
+
+    <!-- Interactive Analog Clock -->
+    <section id="clock-stage" class="clock-stage">
+      <div id="clock-wrap" class="clock-wrap">
+        <svg id="clock-svg" viewBox="-208 -208 416 416" tabindex="0" role="application" aria-label="可拖動指針的互動時鐘">
+          <defs>
+            <radialGradient id="dialGrad" cx="50%" cy="42%" r="60%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#f8fafc" />
+            </radialGradient>
+            <linearGradient id="bezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Bezel & Dial -->
+          <circle cx="0" cy="0" r="200" fill="url(#bezelGrad)" />
+          <circle cx="0" cy="0" r="190" fill="url(#dialGrad)" stroke="#cbd5e1" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="154" fill="none" stroke="#f1f5f9" stroke-width="1" />
+
+          <!-- Ticks & Outer Minute Numbers (Populated by JS) -->
+          <g id="ticks-layer"></g>
+          <g id="minute-labels-layer"></g>
+
+          <!-- Sightlines & Target Dots (Behind Hour Numbers) -->
+          <g id="hour-guide-group">
+            <line class="hand-halo hour-halo" x1="0" y1="-82" x2="0" y2="-153" stroke="rgba(234, 88, 12, 0.22)" stroke-width="12" stroke-linecap="round" />
+            <line id="hour-sightline" x1="0" y1="-82" x2="0" y2="-153" stroke="#ea580c" stroke-width="2.4" stroke-dasharray="4.5 3.5" stroke-linecap="round" opacity="0.82" />
+            <g transform="translate(0, -153)">
+              <circle class="target-halo hour-target-halo" cx="0" cy="0" r="9.5" fill="rgba(234, 88, 12, 0.2)" />
+              <circle cx="0" cy="0" r="4.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.6" />
+            </g>
+          </g>
+
+          <g id="minute-guide-group">
+            <line id="minute-sightline" x1="0" y1="-144" x2="0" y2="-165" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" opacity="0.88" />
+            <g transform="translate(0, -165)">
+              <circle class="target-halo minute-target-halo" cx="0" cy="0" r="10" fill="rgba(2, 132, 199, 0.22)" />
+              <circle cx="0" cy="0" r="4.6" fill="#0284c7" stroke="#ffffff" stroke-width="1.6" />
+            </g>
+          </g>
+
+          <!-- Hour Numbers 1..12 (Populated by JS) -->
+          <g id="hour-numbers-layer"></g>
+
+          <!-- Hour Hand (時針) -->
+          <g id="hour-hand-group">
+            <path class="hand-halo hour-halo" d="M -9 16 L -9 -68 L 0 -88 L 9 -68 L 9 16 Z" fill="rgba(234, 88, 12, 0.22)" />
+            <path d="M -6.5 16 Q -6.5 21 0 21 Q 6.5 21 6.5 16 L 5 -66 L 0 -84 L -5 -66 Z" fill="#ea580c" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="0" cy="-68" r="2.2" fill="#fed7aa" />
+          </g>
+
+          <!-- Minute Hand (分針) -->
+          <g id="minute-hand-group">
+            <path class="hand-halo minute-halo" d="M -7 22 L -7 -124 L 0 -150 L 7 -124 L 7 22 Z" fill="rgba(2, 132, 199, 0.22)" />
+            <path d="M -4.6 22 Q -4.6 26 0 26 Q 4.6 26 4.6 22 L 3.3 -124 L 0 -146 L -3.3 -124 Z" fill="#0284c7" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+            <circle cx="0" cy="-129" r="1.9" fill="#bae6fd" />
+          </g>
+
+          <!-- Center Pivot -->
+          <circle cx="0" cy="0" r="9.5" fill="#1e293b" stroke="#ffffff" stroke-width="2" />
+          <circle cx="0" cy="0" r="3.8" fill="#f8fafc" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Where Each Hand Points -->
+    <section class="info-section" aria-live="polite">
+      <div class="pointer-grid">
+        <div class="pointer-card hour-card">
+          <span class="pointer-pill">時針</span>
+          <span id="hour-pointer-text" class="pointer-value">指向 12</span>
+        </div>
+        <div class="pointer-card minute-card">
+          <span class="pointer-pill">分針</span>
+          <span id="minute-pointer-text" class="pointer-value">指向 12</span>
+        </div>
+      </div>
+      <div class="usage-hint">拖動「時針」或「分針」改變時間</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const VIEWBOX_SIZE = 416;
+      const VIEWBOX_HALF = 208;
+
+      const clockStage = document.getElementById("clock-stage");
+      const clockWrap = document.getElementById("clock-wrap");
+      const clockSvg = document.getElementById("clock-svg");
+
+      const ticksLayer = document.getElementById("ticks-layer");
+      const minuteLabelsLayer = document.getElementById("minute-labels-layer");
+      const hourNumbersLayer = document.getElementById("hour-numbers-layer");
+
+      const hourGuideGroup = document.getElementById("hour-guide-group");
+      const minuteGuideGroup = document.getElementById("minute-guide-group");
+      const hourHandGroup = document.getElementById("hour-hand-group");
+      const minuteHandGroup = document.getElementById("minute-hand-group");
+
+      const timeToggleBtn = document.getElementById("time-toggle-btn");
+      const hhVal = document.getElementById("hh-val");
+      const mmVal = document.getElementById("mm-val");
+
+      const hourPointerText = document.getElementById("hour-pointer-text");
+      const minutePointerText = document.getElementById("minute-pointer-text");
+
+      const tickElements = [];
+      const minuteLabelElements = new Map();
+
+      // State: totalMinutes in [0, 719], where 0 = 12時00分
+      const now = new Date();
+      let totalMinutes = (now.getHours() % 12) * 60 + now.getMinutes();
+      let isTimeHidden = false;
+
+      // Drag tracking state
+      let activeHand = null; // "hour" | "minute" | null
+      let activePointerId = null;
+      let prevPointerAngle = 0;
+      let accumulatedDelta = 0;
+      let startTotalMinutes = 0;
+
+      // ── Build Static Dial Marks ───────────────────────────────
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function buildDial() {
+        for (let i = 0; i < 60; i++) {
+          const rad = (i * 6 * Math.PI) / 180;
+          const isMajor = i % 5 === 0;
+          const rInner = isMajor ? 152 : 160;
+          const rOuter = 168;
+
+          const x1 = rInner * Math.sin(rad);
+          const y1 = -rInner * Math.cos(rad);
+          const x2 = rOuter * Math.sin(rad);
+          const y2 = -rOuter * Math.cos(rad);
+
+          const tick = createSvgEl("line", {
+            x1: x1.toFixed(2),
+            y1: y1.toFixed(2),
+            x2: x2.toFixed(2),
+            y2: y2.toFixed(2),
+            stroke: isMajor ? "#334155" : "#cbd5e1",
+            "stroke-width": isMajor ? "2.6" : "1.5",
+            "stroke-linecap": "round",
+            "data-major": isMajor ? "1" : "0"
+          });
+          ticksLayer.appendChild(tick);
+          tickElements.push(tick);
+
+          if (isMajor) {
+            const labelR = 179;
+            const lx = labelR * Math.sin(rad);
+            const ly = -labelR * Math.cos(rad) + 3.4;
+            const labelText = String(i).padStart(2, "0");
+
+            const minLabel = createSvgEl("text", {
+              x: lx.toFixed(2),
+              y: ly.toFixed(2),
+              "text-anchor": "middle",
+              "font-size": "9.5",
+              "font-weight": "700",
+              fill: "#94a3b8"
+            });
+            minLabel.textContent = labelText;
+            minuteLabelsLayer.appendChild(minLabel);
+            minuteLabelElements.set(i, minLabel);
+          }
+        }
+
+        for (let h = 1; h <= 12; h++) {
+          const rad = (h * 30 * Math.PI) / 180;
+          const rNum = 132;
+          const x = rNum * Math.sin(rad);
+          const y = -rNum * Math.cos(rad) + 7.8;
+
+          const numEl = createSvgEl("text", {
+            x: x.toFixed(2),
+            y: y.toFixed(2),
+            "text-anchor": "middle",
+            "font-size": "22.5",
+            "font-weight": "800",
+            fill: "#1e293b",
+            stroke: "#ffffff",
+            "stroke-width": "5",
+            "stroke-linejoin": "round",
+            style: "paint-order: stroke;"
+          });
+          numEl.textContent = String(h);
+          hourNumbersLayer.appendChild(numEl);
+        }
+      }
+
+      // ── Responsive Square Sizing ──────────────────────────────
+      function syncClockSize() {
+        const rect = clockStage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const size = Math.max(180, Math.floor(Math.min(rect.width, rect.height, 560)));
+        clockWrap.style.width = `${size}px`;
+        clockWrap.style.height = `${size}px`;
+      }
+
+      if ("ResizeObserver" in window) {
+        const ro = new ResizeObserver(syncClockSize);
+        ro.observe(clockStage);
+      }
+      window.addEventListener("resize", syncClockSize);
+
+      // ── Coordinate & Geometry Helpers ─────────────────────────
+      function clientToSvg(clientX, clientY) {
+        const rect = clockSvg.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * VIEWBOX_SIZE - VIEWBOX_HALF;
+        const y = ((clientY - rect.top) / rect.height) * VIEWBOX_SIZE - VIEWBOX_HALF;
+        return { x, y };
+      }
+
+      function getAngleDeg(x, y) {
+        return ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function pickHandAtPoint(x, y) {
+        const hourRad = ((totalMinutes * 0.5) * Math.PI) / 180;
+        const minuteRad = (((totalMinutes % 60) * 6) * Math.PI) / 180;
+
+        // Covers #hour-hand-group (-16..84) and entire #hour-guide-group (82..162.5)
+        const dHour = distToSegment(
+          x, y,
+          -16 * Math.sin(hourRad), 16 * Math.cos(hourRad),
+          158 * Math.sin(hourRad), -158 * Math.cos(hourRad)
+        );
+        const dMin = distToSegment(
+          x, y,
+          -18 * Math.sin(minuteRad), 18 * Math.cos(minuteRad),
+          165 * Math.sin(minuteRad), -165 * Math.cos(minuteRad)
+        );
+
+        const hitRadius = 40;
+        const inHour = dHour <= hitRadius;
+        const inMin = dMin <= hitRadius;
+
+        if (!inHour && !inMin) return null;
+        if (inHour && !inMin) return "hour";
+        if (inMin && !inHour) return "minute";
+
+        if (Math.abs(dHour - dMin) >= 6) {
+          return dHour < dMin ? "hour" : "minute";
+        }
+
+        // Nearly overlapping hands: prioritize visible layer at that radius
+        const radialDist = Math.hypot(x, y);
+        if (radialDist <= 86) return "hour";
+        if (radialDist <= 148) return "minute";
+        if (radialDist <= 159) return "hour";
+        return "minute";
+      }
+
+      // ── Render UI ─────────────────────────────────────────────
+      function render() {
+        const rawHour = Math.floor(totalMinutes / 60); // 0..11
+        const displayHour = rawHour === 0 ? 12 : rawHour; // 1..12
+        const nextHour = displayHour === 12 ? 1 : displayHour + 1;
+        const minute = totalMinutes % 60; // 0..59
+
+        const hourAngle = totalMinutes * 0.5;
+        const minuteAngle = minute * 6;
+
+        // Rotate hands and sightlines
+        hourHandGroup.setAttribute("transform", `rotate(${hourAngle})`);
+        minuteHandGroup.setAttribute("transform", `rotate(${minuteAngle})`);
+        hourGuideGroup.setAttribute("transform", `rotate(${hourAngle})`);
+        minuteGuideGroup.setAttribute("transform", `rotate(${minuteAngle})`);
+
+        // Highlight active minute tick & 5-minute outer label
+        for (let i = 0; i < 60; i++) {
+          const tick = tickElements[i];
+          const isMajor = tick.getAttribute("data-major") === "1";
+          if (i === minute) {
+            tick.setAttribute("stroke", "#0284c7");
+            tick.setAttribute("stroke-width", isMajor ? "3.4" : "2.6");
+          } else {
+            tick.setAttribute("stroke", isMajor ? "#334155" : "#cbd5e1");
+            tick.setAttribute("stroke-width", isMajor ? "2.6" : "1.5");
+          }
+        }
+
+        minuteLabelElements.forEach((el, mVal) => {
+          if (mVal === minute) {
+            el.setAttribute("fill", "#0284c7");
+            el.setAttribute("font-size", "11");
+          } else {
+            el.setAttribute("fill", "#94a3b8");
+            el.setAttribute("font-size", "9.5");
+          }
+        });
+
+        // Update digital time display
+        if (isTimeHidden) {
+          hhVal.textContent = "??";
+          mmVal.textContent = "??";
+        } else {
+          hhVal.textContent = String(displayHour).padStart(2, "0");
+          mmVal.textContent = String(minute).padStart(2, "0");
+        }
+
+        // Update pointer description cards
+        if (minute === 0) {
+          hourPointerText.textContent = `指向 ${displayHour}`;
+        } else {
+          hourPointerText.textContent = `指向 ${displayHour} 與 ${nextHour} 之間`;
+        }
+
+        if (minute % 5 === 0) {
+          const minMark = minute === 0 ? 12 : minute / 5;
+          minutePointerText.textContent = `指向 ${minMark}`;
+        } else {
+          const prevMark = Math.floor(minute / 5) === 0 ? 12 : Math.floor(minute / 5);
+          const ticksPast = minute % 5;
+          minutePointerText.textContent = `指向 ${prevMark} 後第 ${ticksPast} 格`;
+        }
+      }
+
+      // ── Time Hide / Reveal Toggle ─────────────────────────────
+      function updateToggleVisuals() {
+        timeToggleBtn.classList.toggle("is-hidden", isTimeHidden);
+        timeToggleBtn.setAttribute("aria-pressed", String(isTimeHidden));
+      }
+
+      timeToggleBtn.addEventListener("click", () => {
+        isTimeHidden = !isTimeHidden;
+        updateToggleVisuals();
+        render();
+      });
+
+      // ── Pointer Drag Handling ─────────────────────────────────
+      clockSvg.addEventListener("pointerdown", (e) => {
+        if (activePointerId !== null) return;
+        const { x, y } = clientToSvg(e.clientX, e.clientY);
+        const hand = pickHandAtPoint(x, y);
+        if (!hand) return;
+
+        e.preventDefault();
+        activeHand = hand;
+        activePointerId = e.pointerId;
+        prevPointerAngle = getAngleDeg(x, y);
+        accumulatedDelta = 0;
+        startTotalMinutes = totalMinutes;
+
+        clockSvg.classList.add(hand === "hour" ? "dragging-hour" : "dragging-minute");
+        clockSvg.style.cursor = "grabbing";
+        try {
+          clockSvg.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+
+      clockSvg.addEventListener("pointermove", (e) => {
+        const { x, y } = clientToSvg(e.clientX, e.clientY);
+
+        if (activeHand === null || e.pointerId !== activePointerId) {
+          if (e.pointerType === "mouse") {
+            clockSvg.style.cursor = pickHandAtPoint(x, y) ? "grab" : "default";
+          }
+          return;
+        }
+
+        e.preventDefault();
+        if (Math.hypot(x, y) < 5) return;
+
+        const currAngle = getAngleDeg(x, y);
+        let step = currAngle - prevPointerAngle;
+        if (step > 180) step -= 360;
+        if (step < -180) step += 360;
+
+        accumulatedDelta += step;
+        prevPointerAngle = currAngle;
+
+        const deltaMinutes = activeHand === "minute"
+          ? Math.round(accumulatedDelta / 6)
+          : Math.round(accumulatedDelta * 2);
+
+        const nextTotal = ((startTotalMinutes + deltaMinutes) % 720 + 720) % 720;
+        if (nextTotal !== totalMinutes) {
+          totalMinutes = nextTotal;
+          render();
+        }
+      });
+
+      function stopDrag(e) {
+        if (e.pointerId !== activePointerId) return;
+        activeHand = null;
+        activePointerId = null;
+        clockSvg.classList.remove("dragging-hour", "dragging-minute");
+        clockSvg.style.cursor = "default";
+        try {
+          if (clockSvg.hasPointerCapture(e.pointerId)) {
+            clockSvg.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+      }
+
+      clockSvg.addEventListener("pointerup", stopDrag);
+      clockSvg.addEventListener("pointercancel", stopDrag);
+      clockSvg.addEventListener("lostpointercapture", () => {
+        activeHand = null;
+        activePointerId = null;
+        clockSvg.classList.remove("dragging-hour", "dragging-minute");
+        clockSvg.style.cursor = "default";
+      });
+
+      // Keyboard navigation support
+      clockSvg.addEventListener("keydown", (e) => {
+        const step = e.shiftKey ? 60 : 1;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          totalMinutes = (totalMinutes + step) % 720;
+          render();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          totalMinutes = ((totalMinutes - step) % 720 + 720) % 720;
+          render();
+        }
+      });
+
+      // Initialize
+      buildDial();
+      syncClockSize();
+      updateToggleVisuals();
+      render();
+    })();
+  </script>
+</body>
+</html>
