@@ -80,12 +80,14 @@
       border: 1.5px solid var(--card-border);
       background: var(--card-bg);
       border-radius: 20px;
-      padding: 9px 26px;
+      padding: 8px 26px 7px;
       min-width: min(260px, 82vw);
       box-shadow: var(--shadow-sm);
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       cursor: pointer;
       color: var(--text-main);
       transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -149,6 +151,13 @@
       color: var(--text-muted);
     }
 
+    .time-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
     /* ── Clock Stage ────────────────────────────────────────── */
     .clock-stage {
       grid-area: clock;
@@ -164,8 +173,8 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: min(88vw, 48dvh, 480px);
-      height: min(88vw, 48dvh, 480px);
+      width: min(88vw, 45dvh, 480px);
+      height: min(88vw, 45dvh, 480px);
     }
 
     #clock-svg {
@@ -180,6 +189,17 @@
     .hand-halo {
       opacity: 0;
       transition: opacity 0.14s ease;
+    }
+
+    #hour-guide-group,
+    #minute-guide-group {
+      transition: opacity 0.16s ease;
+    }
+
+    #clock-svg.guides-hidden #hour-guide-group,
+    #clock-svg.guides-hidden #minute-guide-group {
+      opacity: 0;
+      pointer-events: none;
     }
 
     #hour-sightline,
@@ -211,14 +231,14 @@
       transition: transform 0.14s ease;
     }
 
-    /* ── Pointer Info & Formula Cards ───────────────────────── */
+    /* ── Pointer Info, Formula & Guide Toggle Cards ─────────── */
     .info-section {
       grid-area: info;
       width: 100%;
       max-width: 560px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .pointer-grid {
@@ -231,7 +251,7 @@
       background: var(--card-bg);
       border: 1.5px solid var(--card-border);
       border-radius: 16px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
@@ -282,7 +302,7 @@
       background: var(--card-bg);
       border: 1.5px solid var(--min-border);
       border-radius: 16px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
@@ -317,7 +337,7 @@
     }
 
     .formula-eq {
-      font-size: clamp(1rem, 3.8vw, 1.22rem);
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text-main);
@@ -342,6 +362,93 @@
       color: #0369a188;
     }
 
+    /* ── Extended Line Toggle Switch ────────────────────────── */
+    .toggle-card {
+      appearance: none;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text-main);
+      font: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .toggle-card:hover {
+      border-color: #cbd5e1;
+    }
+
+    .toggle-card:active {
+      transform: scale(0.985);
+    }
+
+    .toggle-label-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .toggle-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .toggle-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-state-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-card[aria-checked="true"] .switch-track {
+      background: var(--min-color);
+    }
+
+    .toggle-card[aria-checked="true"] .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .toggle-card[aria-checked="true"] .toggle-state-text {
+      color: var(--min-dark);
+    }
+
     .usage-hint {
       text-align: center;
       font-size: 0.74rem;
@@ -360,7 +467,7 @@
           "clock time"
           "clock info"
           "clock .";
-        gap: 12px 22px;
+        gap: 10px 22px;
       }
 
       .clock-stage {
@@ -374,7 +481,7 @@
       .time-btn {
         width: 100%;
         min-width: 0;
-        padding: 12px 18px;
+        padding: 10px 18px 9px;
       }
 
       .info-section {
@@ -383,14 +490,14 @@
 
       .pointer-grid {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 7px;
       }
 
       .pointer-card {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 14px;
+        padding: 9px 14px;
         gap: 10px;
       }
 
@@ -398,8 +505,9 @@
         text-align: right;
       }
 
-      .formula-card {
-        padding: 10px 14px;
+      .formula-card,
+      .toggle-card {
+        padding: 9px 14px;
       }
 
       .usage-hint {
@@ -414,24 +522,29 @@
       }
 
       .time-btn {
-        padding: 8px 14px;
+        padding: 6px 14px;
       }
 
       .time-readout {
-        font-size: 1.55rem;
+        font-size: 1.45rem;
       }
 
       .info-section {
-        gap: 6px;
+        gap: 5px;
+      }
+
+      .pointer-grid {
+        gap: 5px;
       }
 
       .pointer-card,
-      .formula-card {
-        padding: 7px 12px;
+      .formula-card,
+      .toggle-card {
+        padding: 6px 11px;
       }
 
       .formula-eq {
-        font-size: 1rem;
+        font-size: 0.98rem;
       }
     }
   </style>
@@ -440,10 +553,11 @@
   <main class="app">
     <!-- Digital Time Display (Click to hide/reveal) -->
     <section class="time-section">
-      <button id="time-toggle-btn" class="time-btn" type="button" aria-pressed="false" aria-label="時間顯示">
+      <button id="time-toggle-btn" class="time-btn" type="button" aria-pressed="false" aria-label="切換顯示或隱藏時間">
         <span id="time-readout" class="time-readout">
           <span id="hh-val" class="time-hh">12</span><span class="time-unit">時</span><span id="mm-val" class="time-mm">00</span><span class="time-unit">分</span>
         </span>
+        <span id="time-hint" class="time-hint">點擊時間可隱藏</span>
       </button>
     </section>
 
@@ -467,7 +581,7 @@
           <circle cx="0" cy="0" r="190" fill="url(#dialGrad)" stroke="#cbd5e1" stroke-width="1.5" />
           <circle cx="0" cy="0" r="160" fill="none" stroke="#f1f5f9" stroke-width="1" />
 
-          <!-- Ticks (Populated by JS, no outer minute number hints) -->
+          <!-- Ticks (Populated by JS) -->
           <g id="ticks-layer"></g>
 
           <!-- Sightlines & Target Dots (Behind Hour Numbers) -->
@@ -512,7 +626,7 @@
       </div>
     </section>
 
-    <!-- Where Each Hand Points & Minute Formula -->
+    <!-- Where Each Hand Points, Formula & Guide Toggle -->
     <section class="info-section" aria-live="polite">
       <div class="pointer-grid">
         <div class="pointer-card hour-card">
@@ -532,6 +646,23 @@
         </div>
         <div id="minute-formula" class="formula-eq">5 × 0 = 0 分</div>
       </div>
+
+      <button id="guides-toggle-btn" class="toggle-card" type="button" role="switch" aria-checked="true" aria-label="顯示或隱藏指針延伸線">
+        <span class="toggle-label-group">
+          <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <line x1="3" y1="16" x2="10" y2="11" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="12" y1="9.6" x2="17" y2="6.2" stroke="#0284c7" stroke-width="2" stroke-dasharray="2.4 2.4" stroke-linecap="round" />
+            <circle cx="19.5" cy="4.5" r="2.5" fill="#0284c7" />
+          </svg>
+          <span>指針延伸線</span>
+        </span>
+        <span class="toggle-control">
+          <span id="guides-state-text" class="toggle-state-text">顯示</span>
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </span>
+      </button>
 
       <div class="usage-hint">拖動「時針」或「分針」改變時間</div>
     </section>
@@ -556,6 +687,7 @@
       const minuteHandGroup = document.getElementById("minute-hand-group");
 
       const timeToggleBtn = document.getElementById("time-toggle-btn");
+      const timeHintEl = document.getElementById("time-hint");
       const hhVal = document.getElementById("hh-val");
       const mmVal = document.getElementById("mm-val");
 
@@ -563,12 +695,16 @@
       const minutePointerText = document.getElementById("minute-pointer-text");
       const minuteFormulaEl = document.getElementById("minute-formula");
 
+      const guidesToggleBtn = document.getElementById("guides-toggle-btn");
+      const guidesStateText = document.getElementById("guides-state-text");
+
       const tickElements = [];
 
       // State: totalMinutes in [0, 719], where 0 = 12時00分
       const now = new Date();
       let totalMinutes = (now.getHours() % 12) * 60 + now.getMinutes();
       let isTimeHidden = false;
+      let showGuides = true;
 
       // Drag tracking state
       let activeHand = null; // "hour" | "minute" | null
@@ -675,16 +811,18 @@
         const hourRad = ((totalMinutes * 0.5) * Math.PI) / 180;
         const minuteRad = (((totalMinutes % 60) * 6) * Math.PI) / 180;
 
-        // Covers #hour-hand-group (-16..86) and entire #hour-guide-group (84..165.5)
+        const hourEnd = showGuides ? 160 : 90;
+        const minEnd = showGuides ? 173 : 154;
+
         const dHour = distToSegment(
           x, y,
           -16 * Math.sin(hourRad), 16 * Math.cos(hourRad),
-          160 * Math.sin(hourRad), -160 * Math.cos(hourRad)
+          hourEnd * Math.sin(hourRad), -hourEnd * Math.cos(hourRad)
         );
         const dMin = distToSegment(
           x, y,
           -18 * Math.sin(minuteRad), 18 * Math.cos(minuteRad),
-          173 * Math.sin(minuteRad), -173 * Math.cos(minuteRad)
+          minEnd * Math.sin(minuteRad), -minEnd * Math.cos(minuteRad)
         );
 
         const hitRadius = 40;
@@ -699,8 +837,11 @@
           return dHour < dMin ? "hour" : "minute";
         }
 
-        // Nearly overlapping hands: prioritize visible layer at that radius
         const radialDist = Math.hypot(x, y);
+        if (!showGuides) {
+          return radialDist <= 88 ? "hour" : "minute";
+        }
+
         if (radialDist <= 88) return "hour";
         if (radialDist <= 151) return "minute";
         if (radialDist <= 164) return "hour";
@@ -778,12 +919,25 @@
       function updateToggleVisuals() {
         timeToggleBtn.classList.toggle("is-hidden", isTimeHidden);
         timeToggleBtn.setAttribute("aria-pressed", String(isTimeHidden));
+        timeHintEl.textContent = isTimeHidden ? "顯示時間" : "隱藏時間";
       }
 
       timeToggleBtn.addEventListener("click", () => {
         isTimeHidden = !isTimeHidden;
         updateToggleVisuals();
         render();
+      });
+
+      // ── Extended Line Show / Hide Toggle ──────────────────────
+      function updateGuidesVisuals() {
+        clockSvg.classList.toggle("guides-hidden", !showGuides);
+        guidesToggleBtn.setAttribute("aria-checked", String(showGuides));
+        guidesStateText.textContent = showGuides ? "顯示" : "隱藏";
+      }
+
+      guidesToggleBtn.addEventListener("click", () => {
+        showGuides = !showGuides;
+        updateGuidesVisuals();
       });
 
       // ── Pointer Drag Handling ─────────────────────────────────
@@ -879,6 +1033,7 @@
       buildDial();
       syncClockSize();
       updateToggleVisuals();
+      updateGuidesVisuals();
       render();
     })();
   </script>
